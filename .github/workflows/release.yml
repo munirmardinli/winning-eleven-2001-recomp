@@ -13,9 +13,6 @@ concurrency:
   group: release
   cancel-in-progress: true
 
-env:
-  BUILDER_IMAGE: ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder
-
 jobs:
   repository:
     runs-on: ubuntu-24.04
@@ -63,48 +60,37 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
   linux:
-    needs: docker
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: read
+    needs: repository
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Pull the Linux builder image
-        run: docker pull "${BUILDER_IMAGE}"
-      - name: Look for the builder's own disc
-        id: disc
+      - name: Build tools
         run: |
-          set -eu
-          cue="$(find disc -maxdepth 1 -name '*.cue' -print -quit 2>/dev/null || true)"
-          if [ -z "${cue}" ]; then
-            echo "No disc on this runner. The Linux AppImage is built on the machine that has the disc."
-            echo "The disc is not in Git and this workflow does not download it."
-            exit 1
-          fi
-          echo "WE2001_DISC=${cue}" >> "${GITHUB_ENV}"
-      - name: Build and package Linux in the builder image
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake g++ python3 file \
+            libsdl2-dev libasound2-dev libpulse-dev libx11-dev libxext-dev \
+            libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev \
+            libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev \
+            libegl1-mesa-dev libdbus-1-dev libudev-dev libwayland-dev
+      - name: Get the translator and the AppImage tool
         run: |
-          set -eu
-          cue="${WE2001_DISC}"
-          docker run --rm --platform linux/amd64 \
-            -v "${GITHUB_WORKSPACE}:/work" \
-            -v "$(dirname "${cue}"):/disc:ro" \
-            -w /work \
-            -e "WE2001_DISC=/disc/$(basename "${cue}")" \
-            "${BUILDER_IMAGE}" \
-            bash -lc '
-              set -eu
-              git config --global --add safe.directory /work
-              python3 tools/release.py --disc "${WE2001_DISC}"
-            '
+          python3 psxrecomp/psxrecomp_cli.py ensure-emitters --project-root .
+          curl -fsSL --retry 3 -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          echo "$PWD" >> "$GITHUB_PATH"
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+      - name: Package the Linux player kit
+        run: python3 tools/player_kit.py package
+      - name: Smoke test the player kit
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          image="dist/WinningEleven2001Recomp-v${version}-linux-x86_64.AppImage"
+          python3 tools/player_kit.py smoke "$image"
+          python3 tools/check_package.py "$image"
       - name: Upload the Linux AppImage
         uses: actions/upload-artifact@v7
         with:

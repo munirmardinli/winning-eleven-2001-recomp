@@ -29,6 +29,8 @@ REQUIRED = (
     "assets/psxrecomp.png",
     "assets/psxrecomp.ico",
     "packaging/package_release.py",
+    "tools/player_kit.py",
+    "packaging/player/launch.py",
     "docs/README.md",
 )
 

@@ -17,6 +17,15 @@
       ]
     }
   ],
+  "prepare": {
+    "program": [
+      "WinningEleven2001Recomp-linux-x86_64.AppImage",
+      "WinningEleven2001Recomp"
+    ],
+    "args": ["--prepare", "--disc", "{input:game}"],
+    "label": "Builds the game from your disc on this computer",
+    "done": ["{data}/prepared.txt"]
+  },
   "start": {
     "program": [
       "WinningEleven2001Recomp-linux-x86_64.AppImage",

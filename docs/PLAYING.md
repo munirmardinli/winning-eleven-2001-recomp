@@ -34,9 +34,9 @@ A different dump may or may not boot. For further work, start with this exact Ja
 
 ## Linux
 
-The Linux release is `WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage`, built with `./build-docker.sh`. See [Packaging](PACKAGING.md).
+The Linux release is `WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage`. GitHub builds it without a disc. The first start builds the game from your own cue.
 
-Make the AppImage executable, then start it. A tarball of the same folder is written beside it when you package.
+Make the AppImage executable, then start it with your cue:
 
 ```sh
 chmod +x WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage

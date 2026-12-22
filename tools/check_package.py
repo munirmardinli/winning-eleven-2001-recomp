@@ -87,12 +87,18 @@ def check_names(names: list[str]) -> None:
     for name in lowered:
         base = Path(name).name
         suffix = Path(name).suffix.lower()
-        if base == "openbios.bin":
+        if base == "openbios.bin" or "/toolchain/" in name.replace("\\", "/"):
             continue
         if suffix in FORBIDDEN_SUFFIXES or suffix == ".bin" or base.upper().startswith("SCPH"):
             fail(f"archive contains a dump or retail BIOS: {name}")
         if base in FORBIDDEN_NAMES:
             fail(f"archive contains player state or the boot executable: {name}")
+        if base.endswith("_dispatch.c") or ("_full_" in base and base.endswith(".c")):
+            fail(f"archive contains generated game C: {name}")
+    if not any(name.endswith("psxrecomp-game") for name in lowered):
+        fail("archive is missing the translator")
+    if not any(name.endswith("cmake-clang-v1-linux-x64.zip") for name in lowered):
+        fail("archive is missing the compiler pack")
 
 
 def check_sidecar(archive: Path) -> None:

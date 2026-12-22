@@ -14,7 +14,7 @@ You need your own copy of *J.League Jikkyou Winning Eleven 2001* (Japan). The re
 
 Accepted copies: BIN/CUE (pick the `.cue`, with every track beside it), CHD, or ISO. For the disc music, BIN/CUE or a complete CHD is the safe choice.
 
-With RecompLauncher, install a release and choose that copy. Play starts the game directly.
+With RecompLauncher, install a release and choose that copy. The first start builds the game on your computer from that disc. Later starts play it.
 
 Without the launcher, start `WinningEleven2001Recomp` and choose the disc in its own launcher, or:
 
@@ -35,6 +35,6 @@ git submodule update --init --recursive
 ./build-docker.sh "/path/to/your.cue"
 ```
 
-The release workflow builds the Linux builder image, deploys it to GitHub Packages, and starts publish in the same run on `main`. The player release is the versioned Linux AppImage. See [docs/RELEASING.md](docs/RELEASING.md) and [docs/BUILDING.md](docs/BUILDING.md).
+The release workflow builds the Linux player kit on GitHub without a disc and attaches the AppImage to the release. The disc stays with the player. See [docs/RELEASING.md](docs/RELEASING.md) and [docs/BUILDING.md](docs/BUILDING.md).
 
 `patches/recomplauncher-data-paths.patch` is applied on configure when it is missing. Only when `RECOMPLAUNCHER_DATA` is set, settings, saves, mods, caches, and logs are written there. A start without that variable keeps the usual folders next to the program.

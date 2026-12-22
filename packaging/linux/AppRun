@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start the game from an unpacked AppImage folder. APPIMAGE is unset when
+# Start the player kit from an unpacked AppImage folder. APPIMAGE is unset when
 # RecompLauncher runs the unpacked tree, so find files from this script.
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 export APPDIR="${APPDIR:-$HERE}"

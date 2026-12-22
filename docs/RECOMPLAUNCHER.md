@@ -25,7 +25,7 @@ Important fields:
 
 `repo` is `munirmardinli/winning-eleven-2001-recomp`.
 
-There is no `prepare`. The runtime reads cue, CHD, and ISO itself.
+`prepare` builds the game from the chosen disc and writes `{data}/prepared.txt`. Play starts the program that build produced. The runtime still reads the cue at play time.
 
 Check the schema in an environment where `jsonschema` is installed:
 

@@ -1,9 +1,10 @@
 J.League Jikkyou Winning Eleven 2001 @VERSION@
 
-Launch WinningEleven2001Recomp and choose your legally owned
-J.League Jikkyou Winning Eleven 2001 disc when prompted. Pick the .cue when the
-dump is BIN/CUE, and keep every track beside it. CHD and ISO also work.
-No game disc or retail BIOS image is included. OpenBIOS is bundled.
+Start WinningEleven2001Recomp with your legally owned
+J.League Jikkyou Winning Eleven 2001 disc. Pick the .cue when the
+dump is BIN/CUE, and keep every track beside it. The first start builds
+the game on this computer from that disc. No game disc or retail BIOS
+image is included. OpenBIOS is part of the sources the build uses.
 RecompLauncher can start the same program. The handbook is in docs/.
 
 Use the launcher to configure controls and mods. Internal Resolution starts
