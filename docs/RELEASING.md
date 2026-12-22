@@ -36,11 +36,11 @@ To publish, the repository needs a remote and `gh` signed in:
 python3 tools/release.py --disc "/path/to/your.cue" --publish
 ```
 
-`--publish` creates the GitHub release `v<version>` or replaces the archives on an existing release. It uploads the macOS zip and the Linux AppImage, each with its `.sha256`.
+`--publish` creates the GitHub release `v<version>` or updates that release. It uploads each package already in `dist/`, the macOS zip or the Linux AppImage, with its `.sha256`. A later upload adds the other package to the same release.
 
 `--skip-build` packages the program already in `build/release`.
 
-On a Mac, also build Linux before publishing:
+On a Mac, the macOS zip can go onto the release first. Build Linux, then publish again to add the AppImage to the same release:
 
 ```sh
 ./build-docker.sh
@@ -56,7 +56,7 @@ python3 tools/release.py --publish-only
 1. It checks the repository: `CHANGELOG.md` must have the `VERSION`, no dump may be tracked, and `recomplauncher.json` must pass the schema.
 2. It builds the Linux builder image and deploys it to `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.
 3. It builds the macOS zip on `macos-15` and the Linux AppImage inside that builder image when the runner has the disc in `disc/`.
-4. Publish starts in that same run. When both packages were built, it creates or updates the GitHub release `v<version>` and attaches the zip, the AppImage, and their `.sha256` files.
+4. Publish starts in that same run. It creates or updates the GitHub release `v<version>` from `VERSION` and the matching `CHANGELOG.md` section. Packages from this run are added to that release. Assets already on the release stay, and earlier releases stay published.
 
 The game build needs the builder's own disc. The disc is not in Git, and the workflow does not download it. A GitHub-hosted runner has no disc, so those two jobs finish without a package. Do not put the disc in the repository, in a secret file, or in the release.
 

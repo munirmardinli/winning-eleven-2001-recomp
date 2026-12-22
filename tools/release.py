@@ -27,6 +27,21 @@ def version() -> str:
     return (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 
+def release_packages() -> list[Path]:
+    dist = ROOT / "dist"
+    ver = version()
+    found = [
+        path for path in (
+            dist / f"WinningEleven2001Recomp-v{ver}-macos-arm64.zip",
+            dist / f"WinningEleven2001Recomp-v{ver}-linux-x86_64.AppImage",
+        )
+        if path.is_file()
+    ]
+    if not found:
+        raise SystemExit("no release package in dist/")
+    return found
+
+
 def archives() -> list[Path]:
     dist = ROOT / "dist"
     ver = version()
@@ -40,6 +55,23 @@ def archives() -> list[Path]:
     return required
 
 
+def release_notes() -> str:
+    version_heading = f"## {version()}"
+    lines = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+    collected: list[str] = []
+    printing = False
+    for line in lines:
+        if line == version_heading:
+            printing = True
+            continue
+        if printing and line.startswith("## "):
+            break
+        if printing:
+            collected.append(line)
+    text = "\n".join(collected).strip()
+    return text + "\n" if text else (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
 def publish() -> None:
     tag = f"v{version()}"
     remote = subprocess.run(
@@ -47,26 +79,33 @@ def publish() -> None:
     ).stdout.strip()
     if not remote:
         raise SystemExit("no git remote; add one before publishing")
-    notes = ROOT / "CHANGELOG.md"
+    notes = ROOT / "dist" / "release-notes.md"
+    notes.parent.mkdir(parents=True, exist_ok=True)
+    notes.write_text(release_notes(), encoding="utf-8")
     existing = subprocess.run(
         ["gh", "release", "view", tag], cwd=ROOT, capture_output=True, text=True
     )
     assets: list[str] = []
-    for archive in archives():
+    for archive in release_packages():
         assets.append(str(archive))
         assets.append(str(archive.with_name(archive.name + ".sha256")))
+    prerelease = "true" if "-" in version() else "false"
     if existing.returncode == 0:
+        run([
+            "gh", "release", "edit", tag,
+            "--title", tag,
+            "--notes-file", str(notes),
+            f"--prerelease={prerelease}",
+        ])
         run(["gh", "release", "upload", tag, *assets, "--clobber"])
     else:
-        command = [
+        run([
             "gh", "release", "create", tag,
             "--title", tag,
             "--notes-file", str(notes),
+            f"--prerelease={prerelease}",
             *assets,
-        ]
-        if "-" in version():
-            command.append("--prerelease")
-        run(command)
+        ])
     print(f"published {tag}")
 
 
@@ -79,7 +118,7 @@ def main() -> int:
     parser.add_argument("--build-dir", default="build/release")
     args = parser.parse_args()
     if args.publish_only:
-        built = archives()
+        built = release_packages()
         check = [sys.executable, "tools/check_package.py", *[str(path) for path in built]]
         run(check)
         publish()
@@ -105,7 +144,7 @@ def main() -> int:
         raise SystemExit("no release archives in dist/")
     run([sys.executable, "tools/check_package.py", *[str(path) for path in built]])
     if args.publish:
-        archives()
+        release_packages()
         publish()
     return 0
 
