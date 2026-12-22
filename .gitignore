@@ -1,6 +1,5 @@
 .DS_Store
 psx_last_run_report.json
-assets/AppIcon.iconset/
 
 # Player dumps and AppleDouble sidecars stay out of git.
 game/**/*

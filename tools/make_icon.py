@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the title icon and write PNG, ICO, and macOS ICNS sources.
+"""Draw the title icon and write PNG and ICO sources.
 
 The artwork is original. It does not use Konami, J.League, or club marks.
 """
@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import math
 import struct
-import subprocess
 import zlib
 from pathlib import Path
 
@@ -165,61 +164,16 @@ def write_ico(path: Path, png_by_size: dict[int, bytes]) -> None:
     path.write_bytes(struct.pack("<HHH", 0, 1, len(sizes)) + b"".join(entries) + payload)
 
 
-def scale_png(src: Path, dest: Path, size: int) -> None:
-    tmp = dest.with_name(dest.stem.replace("@", "_") + ".scale.png")
-    subprocess.check_call(
-        ["sips", "-z", str(size), str(size), str(src), "--out", str(tmp)],
-        stdout=subprocess.DEVNULL,
-    )
-    tmp.replace(dest)
-
-
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
-    master = ASSETS / "icon-1024.png"
-    write_png(master, SIZE, SIZE, render(SIZE))
-    scale_png(master, ASSETS / "psxrecomp.png", 512)
-    scale_png(master, ASSETS / "icon.png", 512)
-    scale_png(master, ASSETS / "WinningEleven2001Recomp.png", 512)
-
-    iconset = ASSETS / "AppIcon.iconset"
-    iconset.mkdir(exist_ok=True)
-    mapping = {
-        "icon_16x16.png": 16,
-        "diana.k@example.org": 32,
-        "icon_32x32.png": 32,
-        "ivan.p@example.net": 64,
-        "icon_128x128.png": 128,
-        "wendy.h@example.net": 256,
-        "icon_256x256.png": 256,
-        "wendy.h@example.net": 512,
-        "icon_512x512.png": 512,
-        "walt.e@example.net": 1024,
-    }
-    for name, size in mapping.items():
-        dest = iconset / name
-        if size == 1024:
-            dest.write_bytes(master.read_bytes())
-        else:
-            scale_png(master, dest, size)
-    missing = [name for name in mapping if not (iconset / name).is_file()]
-    if missing:
-        raise SystemExit("iconset incomplete: " + ", ".join(missing))
-    try:
-        subprocess.check_call(["iconutil", "-c", "icns", str(iconset), "-o", str(ASSETS / "AppIcon.icns")])
-    except subprocess.CalledProcessError as exc:
-        raise SystemExit(
-            "iconutil rejected the iconset. Re-run outside a sandbox that hides "
-            "retina filenames, then check assets/AppIcon.icns."
-        ) from exc
-    for leftover in iconset.iterdir():
-        leftover.unlink()
-    iconset.rmdir()
-
+    write_png(ASSETS / "icon-1024.png", SIZE, SIZE, render(SIZE))
+    preview = render(512)
+    for name in ("psxrecomp.png", "icon.png", "WinningEleven2001Recomp.png"):
+        write_png(ASSETS / name, 512, 512, preview)
     ico_pngs = {}
     for size in (16, 32, 48, 64, 128, 256):
         tmp = ASSETS / f".icon-{size}.png"
-        scale_png(master, tmp, size)
+        write_png(tmp, size, size, render(size))
         ico_pngs[size] = tmp.read_bytes()
         tmp.unlink()
     write_ico(ASSETS / "psxrecomp.ico", ico_pngs)

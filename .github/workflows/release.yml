@@ -62,41 +62,6 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-  macos:
-    needs: repository
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - name: Install build tools
-        run: brew install cmake ninja python
-      - name: Look for the builder's own disc
-        id: disc
-        run: |
-          set -eu
-          cue="$(find disc -maxdepth 1 -name '*.cue' -print -quit 2>/dev/null || true)"
-          if [ -z "${cue}" ]; then
-            echo "found=false" >> "${GITHUB_OUTPUT}"
-            echo "No disc on this runner. The macOS game build stays on the machine that has the disc."
-            echo "The disc is not in Git and this workflow does not download it."
-            exit 0
-          fi
-          echo "found=true" >> "${GITHUB_OUTPUT}"
-          echo "WE2001_DISC=${cue}" >> "${GITHUB_ENV}"
-      - name: Build and package macOS
-        if: steps.disc.outputs.found == 'true'
-        run: python3 tools/release.py --disc "${WE2001_DISC}" --build-dir build/release
-      - name: Upload the macOS zip
-        if: steps.disc.outputs.found == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-macos
-          path: |
-            dist/WinningEleven2001Recomp-v*-macos-arm64.zip
-            dist/WinningEleven2001Recomp-v*-macos-arm64.zip.sha256
-          if-no-files-found: error
-
   linux:
     needs: docker
     runs-on: ubuntu-24.04
@@ -154,7 +119,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [macos, linux]
+    needs: linux
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -163,8 +128,8 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: release-linux
           path: dist-release
-          merge-multiple: true
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -192,7 +157,6 @@ jobs:
           fi
           assets=()
           for name in \
-            "WinningEleven2001Recomp-v${version}-macos-arm64.zip" \
             "WinningEleven2001Recomp-v${version}-linux-x86_64.AppImage"
           do
             if [ -f "dist-release/${name}" ]; then

@@ -19,8 +19,6 @@
   ],
   "start": {
     "program": [
-      "WinningEleven2001Recomp.exe",
-      "WinningEleven2001Recomp.app",
       "WinningEleven2001Recomp-linux-x86_64.AppImage",
       "WinningEleven2001Recomp"
     ],

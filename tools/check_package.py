@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify a packaged release archive and its SHA-256 sidecar.
 
-  python3 tools/check_package.py dist/WinningEleven2001Recomp-v0.1.0-macos-arm64.zip
+  python3 tools/check_package.py dist/WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def extract_appimage(archive: Path, tmp: str) -> None:
         return
     except OSError:
         pass
-    # A Linux AppImage does not run on macOS. Check it in the Linux builder.
+    # Check the AppImage in the Linux builder when this machine cannot run it.
     image = "winning-eleven-2001-linux-builder"
     subprocess.run(
         [
@@ -82,9 +82,7 @@ def check_names(names: list[str]) -> None:
     lowered = [name.replace("\\", "/") for name in names]
     if not any(name.endswith("recomplauncher.json") for name in lowered):
         fail("archive is missing recomplauncher.json")
-    if not any(name.endswith("WinningEleven2001Recomp") or name.endswith("WinningEleven2001Recomp.exe")
-               or name.endswith("WinningEleven2001Recomp.app/Contents/MacOS/WinningEleven2001Recomp")
-               for name in lowered):
+    if not any(name.endswith("WinningEleven2001Recomp") for name in lowered):
         fail("archive is missing the game program")
     for name in lowered:
         base = Path(name).name

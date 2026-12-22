@@ -14,7 +14,7 @@ To follow the same path for another PS1 game, start from your own disc and `pyth
 | `src/hooks/` | Your own C or C++ hooks, once any are needed |
 | `patches/recomplauncher-data-paths.patch` | Data folder for RecompLauncher |
 | `recomplauncher.json` | Contract with RecompLauncher |
-| `packaging/` | Release package, macOS plist, Linux desktop file |
+| `packaging/` | Release package and Linux desktop file |
 | `assets/` | Original icon |
 | `tools/make_icon.py` | Regenerates the icon |
 | `docs/` | This handbook |
@@ -87,7 +87,7 @@ These points are the bar, not a claim about the current build:
 
 ## What already ran on this build
 
-- Release build on macOS arm64 with OpenBIOS
+- The player build is the Linux Docker AppImage
 - Headless start through to `game_entry`
 - Start with `RECOMPLAUNCHER_DATA`: writable files landed in the data folder, and the BIOS and `game.toml` were still found
 - A start with no arguments opened the game's launcher

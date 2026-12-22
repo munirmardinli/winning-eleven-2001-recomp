@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack a portable player release for RecompLauncher.
+"""Pack the Linux player release for RecompLauncher.
 
 Copies the built program, OpenBIOS, assets, and recomplauncher.json.
 Never copies a disc image, a retail BIOS, saves, or generated C.
@@ -12,13 +12,10 @@ import argparse
 import hashlib
 import os
 import platform
-import re
 import shutil
 import stat
 import subprocess
-import sys
 import tarfile
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,17 +27,6 @@ def version() -> str:
     return (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 
-def host_tag() -> str:
-    system = platform.system()
-    machine = platform.machine().lower()
-    arch = "arm64" if machine in {"arm64", "aarch64"} else "x86_64"
-    if system == "Darwin":
-        return f"macos-{arch}"
-    if system == "Windows":
-        return "windows-x64" if arch == "x86_64" else f"windows-{arch}"
-    return f"linux-{arch}"
-
-
 def copy_tree(src: Path, dst: Path) -> None:
     if src.is_dir():
         shutil.copytree(src, dst, dirs_exist_ok=True)
@@ -50,11 +36,10 @@ def stage_payload(build_dir: Path, payload: Path) -> None:
     if payload.exists():
         shutil.rmtree(payload)
     payload.mkdir(parents=True)
-    exe_name = EXE + (".exe" if platform.system() == "Windows" else "")
-    built = build_dir / exe_name
+    built = build_dir / EXE
     if not built.is_file():
         raise SystemExit(f"missing built program: {built}")
-    shutil.copy2(built, payload / exe_name)
+    shutil.copy2(built, payload / EXE)
     for name in ("game.toml", "assets", "bios"):
         src = build_dir / name
         if src.exists():
@@ -103,16 +88,6 @@ def stage_payload(build_dir: Path, payload: Path) -> None:
             raise SystemExit(f"refusing to package player state: {path}")
 
 
-def write_zip(folder: Path, archive: Path, arc_root: str | None) -> None:
-    if archive.exists():
-        archive.unlink()
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for path in sorted(folder.rglob("*")):
-            if path.is_file():
-                rel = path.relative_to(folder).as_posix()
-                zf.write(path, f"{arc_root}/{rel}" if arc_root else rel)
-
-
 def write_tar(folder: Path, archive: Path) -> None:
     if archive.exists():
         archive.unlink()
@@ -127,73 +102,12 @@ def write_sha256(archive: Path) -> Path:
     return sidecar
 
 
-def stamp_plist(ver: str) -> str:
-    text = (ROOT / "packaging" / "macos" / "Info.plist").read_text(encoding="utf-8")
-    for key in ("CFBundleShortVersionString", "CFBundleVersion"):
-        text, count = re.subn(
-            rf"(<key>{key}</key>\s*<string>)[^<]+",
-            rf"\g<1>{ver}",
-            text,
-            count=1,
-        )
-        if count != 1:
-            raise SystemExit(f"Info.plist is missing {key}")
-    return text
-
-
-def package_macos(payload: Path, out_dir: Path, ver: str) -> Path:
-    app = out_dir / f"{EXE}.app"
-    if app.exists():
-        shutil.rmtree(app)
-    macos = app / "Contents" / "MacOS"
-    resources = app / "Contents" / "Resources"
-    macos.mkdir(parents=True)
-    resources.mkdir(parents=True)
-    (app / "Contents" / "Info.plist").write_text(stamp_plist(ver), encoding="utf-8")
-    icns = ROOT / "assets" / "AppIcon.icns"
-    if not icns.is_file():
-        raise SystemExit(f"missing macOS icon: {icns}")
-    shutil.copy2(icns, resources / "AppIcon.icns")
-    for item in payload.iterdir():
-        target = macos / item.name
-        if item.is_dir():
-            copy_tree(item, target)
-        else:
-            shutil.copy2(item, target)
-    # The launcher looks for recomplauncher.json beside the app, at the zip root.
-    zip_root = out_dir / "macos-zip"
-    if zip_root.exists():
-        shutil.rmtree(zip_root)
-    zip_root.mkdir()
-    shutil.copytree(app, zip_root / app.name)
-    shutil.copy2(ROOT / "recomplauncher.json", zip_root / "recomplauncher.json")
-    shutil.copy2(ROOT / "README.md", zip_root / "README.md")
-    preview = ROOT / "assets" / "icon.png"
-    if preview.is_file():
-        (zip_root / "assets").mkdir(exist_ok=True)
-        shutil.copy2(preview, zip_root / "assets" / "icon.png")
-    shutil.copy2(ROOT / "CHANGELOG.md", zip_root / "CHANGELOG.md")
-    if (ROOT / "docs").is_dir():
-        copy_tree(ROOT / "docs", zip_root / "docs")
-    archive = out_dir / f"{EXE}-v{ver}-{host_tag()}.zip"
-    write_zip(zip_root, archive, None)
-    write_sha256(archive)
-    return archive
-
-
-def package_windows(payload: Path, out_dir: Path, ver: str) -> Path:
-    archive = out_dir / f"{EXE}-v{ver}-windows-x64.zip"
-    write_zip(payload, archive, f"{EXE}-v{ver}")
-    write_sha256(archive)
-    return archive
-
-
 def package_linux(payload: Path, out_dir: Path, ver: str) -> list[Path]:
     folder = out_dir / f"{EXE}-v{ver}-linux"
     if folder.exists():
         shutil.rmtree(folder)
     copy_tree(payload, folder)
-    tarball = out_dir / f"{EXE}-v{ver}-{host_tag()}.tar.xz"
+    tarball = out_dir / f"{EXE}-v{ver}-linux-x86_64.tar.xz"
     write_tar(folder, tarball)
     write_sha256(tarball)
     made = [tarball]
@@ -235,20 +149,14 @@ def main() -> int:
     parser.add_argument("--build-dir", default="build/release")
     parser.add_argument("--out-dir", default="dist")
     args = parser.parse_args()
+    if platform.system() != "Linux" or platform.machine().lower() not in {"x86_64", "amd64"}:
+        raise SystemExit("package the Linux release with ./build-docker.sh")
     build_dir = (ROOT / args.build_dir).resolve()
     out_dir = (ROOT / args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = out_dir / "payload"
     stage_payload(build_dir, payload)
-    ver = version()
-    system = platform.system()
-    archives: list[Path]
-    if system == "Darwin":
-        archives = [package_macos(payload, out_dir, ver)]
-    elif system == "Windows":
-        archives = [package_windows(payload, out_dir, ver)]
-    else:
-        archives = package_linux(payload, out_dir, ver)
+    archives = package_linux(payload, out_dir, version())
     for path in archives:
         print(path)
         print(path.with_name(path.name + ".sha256"))
@@ -256,4 +164,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

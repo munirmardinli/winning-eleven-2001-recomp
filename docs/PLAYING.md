@@ -32,24 +32,6 @@ A different dump may or may not boot. For further work, start with this exact Ja
 
 `--disc=path` does not work. The option and the path are two arguments: `--disc`, then the path. `--game` points at `game.toml`, not at the disc.
 
-## macOS
-
-The release is `WinningEleven2001Recomp-v0.1.0-macos-arm64.zip`.
-
-1. Unzip it.
-2. Open `WinningEleven2001Recomp.app`.
-3. In the game's own launcher, choose the disc and press Play.
-
-The program is not notarized. If macOS blocks it, right-click the app, choose Open, then Open again.
-
-Without that launcher, from `WinningEleven2001Recomp.app/Contents/MacOS`:
-
-```sh
-./WinningEleven2001Recomp --disc "/path/to/J.League Jikkyou Winning Eleven 2001 (Japan).cue" --no-launcher
-```
-
-`--no-launcher` skips the game's launcher. The disc then has to be known already.
-
 ## Linux
 
 The Linux release is `WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage`, built with `./build-docker.sh`. See [Packaging](PACKAGING.md).
@@ -95,7 +77,7 @@ Memory cards live in the `saves` folder.
 
 | Start | Where settings and saves live |
 | --- | --- |
-| Directly, beside the program | Beside the executable. In the macOS app, that is `Contents/MacOS`. |
+| Directly, beside the program | Beside the executable. |
 | Through RecompLauncher | In the data folder the launcher sets. The usual folder is `recompdata` beside the install. |
 
 Keep those folders when you update the program. A new release does not replace them unless you delete the saves and `settings.toml`.

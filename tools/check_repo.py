@@ -28,7 +28,6 @@ REQUIRED = (
     "game.toml",
     "assets/psxrecomp.png",
     "assets/psxrecomp.ico",
-    "assets/AppIcon.icns",
     "packaging/package_release.py",
     "docs/README.md",
 )
@@ -76,8 +75,7 @@ def check_manifest() -> None:
         fail("recomplauncher.json format must be 1")
     programs = manifest.get("start", {}).get("program", [])
     for needed in (
-        "WinningEleven2001Recomp.exe",
-        "WinningEleven2001Recomp.app",
+        "WinningEleven2001Recomp-linux-x86_64.AppImage",
         "WinningEleven2001Recomp",
     ):
         if needed not in programs:

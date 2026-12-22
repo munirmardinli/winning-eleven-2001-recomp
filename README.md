@@ -32,18 +32,9 @@ Generation needs your own disc. Do not commit the dump or the generated C.
 
 ```sh
 git submodule update --init --recursive
-python3 psxrecomp/tools/title.py build --project-root . --mode release --disc "/path/to/your.cue"
-python3 packaging/package_release.py --build-dir build/release
+./build-docker.sh "/path/to/your.cue"
 ```
 
-Or build, package, and check in one step:
-
-```sh
-python3 tools/release.py --disc "/path/to/your.cue"
-```
-
-The release workflow builds the Linux builder image, deploys it to GitHub Packages, and starts publish in the same run on `main`. The player release is the versioned macOS zip and the Linux AppImage. See [docs/RELEASING.md](docs/RELEASING.md).
-
-Player releases are macOS and Linux. Build Linux with `./build-docker.sh`. See [docs/BUILDING.md](docs/BUILDING.md).
+The release workflow builds the Linux builder image, deploys it to GitHub Packages, and starts publish in the same run on `main`. The player release is the versioned Linux AppImage. See [docs/RELEASING.md](docs/RELEASING.md) and [docs/BUILDING.md](docs/BUILDING.md).
 
 `patches/recomplauncher-data-paths.patch` is applied on configure when it is missing. Only when `RECOMPLAUNCHER_DATA` is set, settings, saves, mods, caches, and logs are written there. A start without that variable keeps the usual folders next to the program.

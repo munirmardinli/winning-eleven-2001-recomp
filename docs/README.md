@@ -7,7 +7,7 @@ The project documentation is in English. That is the language of RecompLauncher,
 | Page | Contents |
 | --- | --- |
 | [Playing](PLAYING.md) | Start a release, choose a disc, save, controls |
-| [Building](BUILDING.md) | Tools, your own disc, macOS, and the Linux Docker build |
+| [Building](BUILDING.md) | Tools, your own disc, and the Linux Docker build |
 | [Packaging](PACKAGING.md) | Portable releases with no game files |
 | [Releasing](RELEASING.md) | Version tag, checksums, GitHub release, builder disc |
 | [RecompLauncher](RECOMPLAUNCHER.md) | Manifest, data folder, what the launcher starts |

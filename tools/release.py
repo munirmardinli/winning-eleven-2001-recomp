@@ -30,29 +30,10 @@ def version() -> str:
 def release_packages() -> list[Path]:
     dist = ROOT / "dist"
     ver = version()
-    found = [
-        path for path in (
-            dist / f"WinningEleven2001Recomp-v{ver}-macos-arm64.zip",
-            dist / f"WinningEleven2001Recomp-v{ver}-linux-x86_64.AppImage",
-        )
-        if path.is_file()
-    ]
-    if not found:
-        raise SystemExit("no release package in dist/")
-    return found
-
-
-def archives() -> list[Path]:
-    dist = ROOT / "dist"
-    ver = version()
-    required = [
-        dist / f"WinningEleven2001Recomp-v{ver}-macos-arm64.zip",
-        dist / f"WinningEleven2001Recomp-v{ver}-linux-x86_64.AppImage",
-    ]
-    missing = [path.name for path in required if not path.is_file()]
-    if missing:
-        raise SystemExit("missing release package: " + ", ".join(missing))
-    return required
+    image = dist / f"WinningEleven2001Recomp-v{ver}-linux-x86_64.AppImage"
+    if not image.is_file():
+        raise SystemExit(f"missing release package: {image.name}")
+    return [image]
 
 
 def release_notes() -> str:
