@@ -101,7 +101,7 @@ These points are the bar, not a claim about the current build:
 - Steam Deck
 - Netplay
 
-Do not extend the workflow so that it downloads a disc. GitHub-hosted runners cannot build this game, because the disc stays on the builder.
+Do not extend the workflow so that it downloads a disc. The workflow builds and deploys the Linux builder image. The game build still needs the disc on the runner, and the disc stays off GitHub.
 
 ## Bring another game to the same state
 

@@ -44,7 +44,7 @@ More packages may be required if SDL3 is not already on the system. PSXRecomp do
 
 **Linux, in Docker**
 
-Docker builds the Linux x86-64 program even when this machine is a Mac. The image contains the compiler only. Your disc is mounted read-only for the build and is not copied into the image.
+Docker builds the Linux x86-64 program even when this machine is a Mac. The image contains the compiler only. Your disc is mounted read-only for the build and is not copied into the image. The same image is built on GitHub and deployed as `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.
 
 ```sh
 ./build-docker.sh

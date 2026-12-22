@@ -42,19 +42,16 @@ The package is not signed and not notarized. Giving it to other machines needs y
 
 ## Linux
 
-A Linux build produces a tarball:
+A Linux build produces the AppImage, and a tarball of the same folder:
 
 ```text
+dist/WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage
 dist/WinningEleven2001Recomp-v0.1.0-linux-x86_64.tar.xz
 ```
 
-or `linux-arm64`, depending on the machine.
+The AppImage is the Linux file on the GitHub release. The desktop file is `packaging/linux/WinningEleven2001Recomp.desktop`. The icon beside it is named `WinningEleven2001Recomp.png`.
 
-If `appimagetool` is on `PATH`, an AppImage is produced as well. The desktop file is `packaging/linux/WinningEleven2001Recomp.desktop`. The icon beside it is named `WinningEleven2001Recomp.png`.
-
-`./build-docker.sh` puts `appimagetool` in the Linux image, so that build writes both the tarball and the AppImage.
-
-Without `appimagetool`, the tarball is the Linux package. RecompLauncher can still start the unpacked program if the file name matches `start.program` in the manifest.
+`./build-docker.sh` puts `appimagetool` in the Linux image. Packaging stops if `appimagetool` is missing.
 
 ## Check before you share a package
 

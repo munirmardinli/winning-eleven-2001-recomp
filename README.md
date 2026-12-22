@@ -42,7 +42,7 @@ Or build, package, and check in one step:
 python3 tools/release.py --disc "/path/to/your.cue"
 ```
 
-A version tag checks the repository. The GitHub release is created from the archives built on a machine that has the disc. See [docs/RELEASING.md](docs/RELEASING.md).
+The release workflow builds the Linux builder image and deploys it to GitHub Packages. The player release is the versioned macOS zip and the Linux AppImage. See [docs/RELEASING.md](docs/RELEASING.md).
 
 Player releases are macOS and Linux. Build Linux with `./build-docker.sh`. See [docs/BUILDING.md](docs/BUILDING.md).
 

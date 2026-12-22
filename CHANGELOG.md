@@ -6,6 +6,6 @@
 - RecompLauncher support. Under the launcher, saves and settings are kept in `recompdata` instead of beside the program.
 - Original window, Dock, and desktop icon. The artwork does not use official cover art or league marks.
 - English handbook in `docs/` for playing, building from a legal dump, packaging, and continuing the port.
-- Release workflow checks the tag, builds only when the builder's own disc is present, and publishes archives with SHA-256 files.
+- The release workflow builds and publishes the Linux builder image, then builds the macOS zip and the Linux AppImage.
 - `recomplauncher.json` names the GitHub repository `munirmardinli/winning-eleven-2001-recomp`.
-- Linux x86-64 is built with `./build-docker.sh`. The GitHub release is published from the archives in `dist/`.
+- The GitHub release is `WinningEleven2001Recomp-v0.1.0-macos-arm64.zip` and `WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage`, each with a SHA-256 file. The builder image is `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.

@@ -52,12 +52,13 @@ Without that launcher, from `WinningEleven2001Recomp.app/Contents/MacOS`:
 
 ## Linux
 
-The Linux package is built with `./build-docker.sh`. See [Packaging](PACKAGING.md).
+The Linux release is `WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage`, built with `./build-docker.sh`. See [Packaging](PACKAGING.md).
 
-Start the program from the tarball, or the AppImage.
+Make the AppImage executable, then start it. A tarball of the same folder is written beside it when you package.
 
 ```sh
-./WinningEleven2001Recomp --disc "/path/to/your.cue"
+chmod +x WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage
+./WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage --disc "/path/to/your.cue"
 ```
 
 ## RecompLauncher

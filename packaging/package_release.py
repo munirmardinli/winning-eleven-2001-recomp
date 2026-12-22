@@ -199,8 +199,7 @@ def package_linux(payload: Path, out_dir: Path, ver: str) -> list[Path]:
     made = [tarball]
     appimagetool = shutil.which("appimagetool")
     if not appimagetool:
-        print("appimagetool not found; wrote the Linux tarball only")
-        return made
+        raise SystemExit("appimagetool not found; the Linux release is the AppImage")
     appdir = out_dir / f"{EXE}.AppDir"
     if appdir.exists():
         shutil.rmtree(appdir)

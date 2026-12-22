@@ -23,11 +23,11 @@ def fail(message: str) -> None:
     raise SystemExit(message)
 
 
-def appimage_members(archive: Path) -> list[str]:
+def extract_appimage(archive: Path, tmp: str) -> None:
     archive.chmod(archive.stat().st_mode | 0o111)
     env = os.environ.copy()
     env["APPIMAGE_EXTRACT_AND_RUN"] = "1"
-    with tempfile.TemporaryDirectory() as tmp:
+    try:
         subprocess.run(
             [str(archive.resolve()), "--appimage-extract"],
             cwd=tmp,
@@ -35,6 +35,30 @@ def appimage_members(archive: Path) -> list[str]:
             check=True,
             stdout=subprocess.DEVNULL,
         )
+        return
+    except OSError:
+        pass
+    # A Linux AppImage does not run on macOS. Check it in the Linux builder.
+    image = "winning-eleven-2001-linux-builder"
+    subprocess.run(
+        [
+            "docker", "run", "--rm", "--platform", "linux/amd64",
+            "-v", f"{archive.parent.resolve()}:/dist:ro",
+            "-v", f"{Path(tmp).resolve()}:/out",
+            "-w", "/out",
+            "-e", "APPIMAGE_EXTRACT_AND_RUN=1",
+            image,
+            "bash", "-lc",
+            f"cp '/dist/{archive.name}' /tmp/app.AppImage && chmod +x /tmp/app.AppImage && /tmp/app.AppImage --appimage-extract",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+
+
+def appimage_members(archive: Path) -> list[str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        extract_appimage(archive, tmp)
         root = Path(tmp) / "squashfs-root"
         if not root.is_dir():
             fail(f"AppImage did not extract: {archive}")

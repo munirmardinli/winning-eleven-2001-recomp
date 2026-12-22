@@ -36,7 +36,7 @@ To publish, the repository needs a remote and `gh` signed in:
 python3 tools/release.py --disc "/path/to/your.cue" --publish
 ```
 
-`--publish` creates the GitHub release `v<version>` or replaces the archives on an existing release. It uploads each archive together with its `.sha256`.
+`--publish` creates the GitHub release `v<version>` or replaces the archives on an existing release. It uploads the macOS zip and the Linux AppImage, each with its `.sha256`.
 
 `--skip-build` packages the program already in `build/release`.
 
@@ -51,19 +51,22 @@ python3 tools/release.py --publish-only
 
 ## Tag push
 
-`.github/workflows/release.yml` runs on a `v*` tag and on manual dispatch. It checks the repository: the tag must match `VERSION`, `CHANGELOG.md` must have that version, no dump may be tracked, and `recomplauncher.json` must pass the schema.
+`.github/workflows/release.yml` runs on pushes to `main`, on a `v*` tag, and on manual dispatch.
 
-The workflow does not build the game. GitHub-hosted runners do not have your disc, and the disc is never uploaded. A tag therefore does not fail looking for a cue that is not on the runner.
+1. It checks the repository: the tag must match `VERSION`, `CHANGELOG.md` must have that version, no dump may be tracked, and `recomplauncher.json` must pass the schema.
+2. It builds the Linux builder image and deploys it to `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.
+3. On a tag or a manual run, it builds the macOS zip on `macos-14` and the Linux AppImage inside that builder image.
+4. On a tag, it publishes those two files and their `.sha256` files to the GitHub release.
 
-Publish from the machine that has the disc, after the macOS archive and the Linux archive are both in `dist/`:
+The game build still needs the builder's own disc in `disc/` on the runner. The disc is not in Git, and the workflow does not download it. GitHub-hosted runners therefore stop at that check. Do not put the disc in the repository, in a secret file, or in the release.
+
+A release from this machine, after the macOS zip and the Linux AppImage are both in `dist/`:
 
 ```sh
-python3 tools/release.py --disc "/path/to/your.cue"
+python3 tools/release.py --disc "/path/to/your.cue" --build-dir build/release-macos
 ./build-docker.sh
 python3 tools/release.py --publish-only
 ```
-
-Do not put the disc in the repository, in a secret file, or in the release.
 
 ## What the release must contain
 

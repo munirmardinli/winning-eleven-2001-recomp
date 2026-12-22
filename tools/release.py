@@ -29,13 +29,15 @@ def version() -> str:
 
 def archives() -> list[Path]:
     dist = ROOT / "dist"
-    found = sorted(
-        path for path in dist.glob(f"WinningEleven2001Recomp-v{version()}-*")
-        if path.is_file() and not path.name.endswith(".sha256")
-    )
-    if not found:
-        raise SystemExit("no release archives in dist/")
-    return found
+    ver = version()
+    required = [
+        dist / f"WinningEleven2001Recomp-v{ver}-macos-arm64.zip",
+        dist / f"WinningEleven2001Recomp-v{ver}-linux-x86_64.AppImage",
+    ]
+    missing = [path.name for path in required if not path.is_file()]
+    if missing:
+        raise SystemExit("missing release package: " + ", ".join(missing))
+    return required
 
 
 def publish() -> None:
@@ -78,7 +80,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.publish_only:
         built = archives()
-        run([sys.executable, "tools/check_package.py", *[str(path) for path in built]])
+        check = [sys.executable, "tools/check_package.py", *[str(path) for path in built]]
+        run(check)
         publish()
         return 0
     tag = os.environ.get("GITHUB_REF_NAME", "") if os.environ.get("GITHUB_REF_TYPE") == "tag" else ""
@@ -94,9 +97,15 @@ def main() -> int:
             "--project-root", ".", "--mode", "release", "--disc", args.disc,
         ])
     run([sys.executable, "packaging/package_release.py", "--build-dir", args.build_dir])
-    built = archives()
+    built = sorted(
+        path for path in (ROOT / "dist").glob(f"WinningEleven2001Recomp-v{version()}-*")
+        if path.is_file() and not path.name.endswith(".sha256")
+    )
+    if not built:
+        raise SystemExit("no release archives in dist/")
     run([sys.executable, "tools/check_package.py", *[str(path) for path in built]])
     if args.publish:
+        archives()
         publish()
     return 0
 

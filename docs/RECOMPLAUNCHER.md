@@ -16,7 +16,7 @@ Important fields:
 - Accepted extensions: `cue`, `chd`, `iso`, `bin`, `img`, `car`.
 - Check: id `SLPM-86835`, ISO 9660 name `SLPM_868.35`.
 - Japan dump hint: track size `244727952`, CRC32 `930919a9`.
-- `start.program` looks, in order, for `WinningEleven2001Recomp.exe`, the `.app`, the Linux AppImage, and the bare program name.
+- `start.program` looks, in order, for `WinningEleven2001Recomp.exe`, the `.app`, the Linux AppImage, and the bare program name. An `.AppImage` entry matches the AppImage under the name the release used.
 - Arguments: `--disc {input:game} --no-launcher --memcard-dir {data}/saves`
 - Settings live in `{data}/settings.toml`.
 - Saves: `{data}/saves` and `{data}/settings.toml`.

@@ -4,6 +4,9 @@
 
 FROM ubuntu:24.04
 
+LABEL org.opencontainers.image.source="https://github.com/munirmardinli/winning-eleven-2001-recomp"
+LABEL org.opencontainers.image.description="Linux x86-64 builder for Winning Eleven 2001 Recomp"
+
 ENV DEBIAN_FRONTEND=noninteractive
 ENV APPIMAGE_EXTRACT_AND_RUN=1
 
