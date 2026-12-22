@@ -72,26 +72,31 @@ jobs:
 
   macos:
     needs: repository
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Install build tools
         run: brew install cmake ninja python
-      - name: Require the builder's own disc
+      - name: Look for the builder's own disc
+        id: disc
         run: |
           set -eu
           cue="$(find disc -maxdepth 1 -name '*.cue' -print -quit 2>/dev/null || true)"
           if [ -z "${cue}" ]; then
-            echo "The macOS build needs the builder's own disc in disc/."
+            echo "found=false" >> "${GITHUB_OUTPUT}"
+            echo "No disc on this runner. The macOS game build stays on the machine that has the disc."
             echo "The disc is not in Git and this workflow does not download it."
-            exit 1
+            exit 0
           fi
+          echo "found=true" >> "${GITHUB_OUTPUT}"
           echo "WE2001_DISC=${cue}" >> "${GITHUB_ENV}"
       - name: Build and package macOS
+        if: steps.disc.outputs.found == 'true'
         run: python3 tools/release.py --disc "${WE2001_DISC}" --build-dir build/release
       - name: Upload the macOS zip
+        if: steps.disc.outputs.found == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: release-macos
@@ -117,17 +122,21 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Pull the Linux builder image
         run: docker pull "${BUILDER_IMAGE}"
-      - name: Require the builder's own disc
+      - name: Look for the builder's own disc
+        id: disc
         run: |
           set -eu
           cue="$(find disc -maxdepth 1 -name '*.cue' -print -quit 2>/dev/null || true)"
           if [ -z "${cue}" ]; then
-            echo "The Linux build needs the builder's own disc in disc/."
+            echo "found=false" >> "${GITHUB_OUTPUT}"
+            echo "No disc on this runner. The Linux game build stays on the machine that has the disc."
             echo "The disc is not in Git and this workflow does not download it."
-            exit 1
+            exit 0
           fi
+          echo "found=true" >> "${GITHUB_OUTPUT}"
           echo "WE2001_DISC=${cue}" >> "${GITHUB_ENV}"
       - name: Build and package Linux in the builder image
+        if: steps.disc.outputs.found == 'true'
         run: |
           set -eu
           cue="${WE2001_DISC}"
@@ -143,6 +152,7 @@ jobs:
               python3 tools/release.py --disc "${WE2001_DISC}"
             '
       - name: Upload the Linux AppImage
+        if: steps.disc.outputs.found == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: release-linux

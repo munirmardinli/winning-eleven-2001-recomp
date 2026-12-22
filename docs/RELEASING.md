@@ -55,10 +55,10 @@ python3 tools/release.py --publish-only
 
 1. It checks the repository: the tag must match `VERSION`, `CHANGELOG.md` must have that version, no dump may be tracked, and `recomplauncher.json` must pass the schema.
 2. It builds the Linux builder image and deploys it to `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.
-3. On a tag or a manual run, it builds the macOS zip on `macos-14` and the Linux AppImage inside that builder image.
+3. It builds the macOS zip on `macos-15` and the Linux AppImage inside that builder image when the runner has the disc in `disc/`.
 4. On a tag, it publishes those two files and their `.sha256` files to the GitHub release.
 
-The game build still needs the builder's own disc in `disc/` on the runner. The disc is not in Git, and the workflow does not download it. GitHub-hosted runners therefore stop at that check. Do not put the disc in the repository, in a secret file, or in the release.
+The game build needs the builder's own disc. The disc is not in Git, and the workflow does not download it. A GitHub-hosted runner has no disc, so those two jobs finish without a package. Do not put the disc in the repository, in a secret file, or in the release.
 
 A release from this machine, after the macOS zip and the Linux AppImage are both in `dist/`:
 
