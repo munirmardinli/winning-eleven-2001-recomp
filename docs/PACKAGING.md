@@ -40,16 +40,6 @@ The app carries `assets/AppIcon.icns`. The window loads `Contents/MacOS/assets/p
 
 The package is not signed and not notarized. Giving it to other machines needs your own Developer ID signature and Apple notarization. This repository contains no certificates for that.
 
-## Windows
-
-A Windows build produces:
-
-```text
-dist/WinningEleven2001Recomp-v0.1.0-windows-x64.zip
-```
-
-The EXE icon comes from `assets/psxrecomp.ico`, if the Windows build found a resource compiler. The window also loads `assets/psxrecomp.png`.
-
 ## Linux
 
 A Linux build produces a tarball:
@@ -61,6 +51,8 @@ dist/WinningEleven2001Recomp-v0.1.0-linux-x86_64.tar.xz
 or `linux-arm64`, depending on the machine.
 
 If `appimagetool` is on `PATH`, an AppImage is produced as well. The desktop file is `packaging/linux/WinningEleven2001Recomp.desktop`. The icon beside it is named `WinningEleven2001Recomp.png`.
+
+`./build-docker.sh` puts `appimagetool` in the Linux image, so that build writes both the tarball and the AppImage.
 
 Without `appimagetool`, the tarball is the Linux package. RecompLauncher can still start the unpacked program if the file name matches `start.program` in the manifest.
 

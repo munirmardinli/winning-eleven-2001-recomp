@@ -40,27 +40,37 @@ python3 tools/release.py --disc "/path/to/your.cue" --publish
 
 `--skip-build` packages the program already in `build/release`.
 
+On a Mac, also build Linux before publishing:
+
+```sh
+./build-docker.sh
+python3 tools/release.py --publish-only
+```
+
+`--publish-only` does not rebuild. It checks the archives already in `dist/` and creates or updates the GitHub release `v<version>`.
+
 ## Tag push
 
-`.github/workflows/release.yml` runs on a `v*` tag and on manual dispatch.
+`.github/workflows/release.yml` runs on a `v*` tag and on manual dispatch. It checks the repository: the tag must match `VERSION`, `CHANGELOG.md` must have that version, no dump may be tracked, and `recomplauncher.json` must pass the schema.
 
-1. The repository check fails if the tag does not match `VERSION`, if `CHANGELOG.md` has no section for that version, if a dump is tracked, or if `recomplauncher.json` fails the schema.
-2. Each desktop job builds only when the repository variable `WE2001_DISC` is the path of the cue on that builder. If the variable is missing, the job fails. It does not succeed with a message and an empty release.
-3. The job packages, writes checksums, and uploads the archives.
-4. The publish job creates the GitHub release and attaches the archives and checksums.
+The workflow does not build the game. GitHub-hosted runners do not have your disc, and the disc is never uploaded. A tag therefore does not fail looking for a cue that is not on the runner.
 
-GitHub-hosted runners do not have your disc. Set `WE2001_DISC` on a builder that already has the cue, or run `tools/release.py` on that machine. Do not put the disc in the repository, in a secret file, or in the release.
+Publish from the machine that has the disc, after the macOS archive and the Linux archive are both in `dist/`:
 
-A manual run builds and uploads workflow artifacts. It publishes a GitHub release only when you turn on the publish input.
+```sh
+python3 tools/release.py --disc "/path/to/your.cue"
+./build-docker.sh
+python3 tools/release.py --publish-only
+```
+
+Do not put the disc in the repository, in a secret file, or in the release.
 
 ## What the release must contain
 
-- one archive per system that was built, named with the version and the system
+- the macOS zip and the Linux AppImage, named with the version and the system
 - a `.sha256` file for each archive
 - `recomplauncher.json` in the archive
 - no disc, no boot executable from the disc, no retail BIOS, no saves
-
-Android is not built. See [android/README.md](../android/README.md).
 
 ## Checks without a disc
 

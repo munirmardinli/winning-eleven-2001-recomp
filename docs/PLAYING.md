@@ -50,13 +50,11 @@ Without that launcher, from `WinningEleven2001Recomp.app/Contents/MacOS`:
 
 `--no-launcher` skips the game's launcher. The disc then has to be known already.
 
-## Windows and Linux
+## Linux
 
-A Windows or Linux package is built on that system. See [Packaging](PACKAGING.md). So far only the macOS package has been built on this machine.
+The Linux package is built with `./build-docker.sh`. See [Packaging](PACKAGING.md).
 
-Windows: start `WinningEleven2001Recomp.exe` and choose the disc.
-
-Linux: start the program from the tarball, or the AppImage if `appimagetool` was available while packaging.
+Start the program from the tarball, or the AppImage.
 
 ```sh
 ./WinningEleven2001Recomp --disc "/path/to/your.cue"
@@ -108,6 +106,3 @@ Settings live in `settings.toml`. A fresh profile starts with OpenGL, 4:3, and i
 - no disc, and no `.bin`, `.cue`, `.iso`, or `.chd`
 - no extracted `SLPM_868.35`
 - no retail BIOS `SCPH1001.BIN`
-- no Android APK
-
-See [android/README.md](../android/README.md).

@@ -20,12 +20,9 @@ recompdata/
 SCPH*.BIN
 bios/SCPH1001.BIN
 
-# Local packaging / Android signing
+# Local packaging
 *.keystore
 *.jks
-android/local.properties
-android/.gradle/
-android/app/build/
 build/release/saves/
 build/release/settings.toml
 build/release/input.ini

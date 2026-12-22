@@ -95,14 +95,13 @@ These points are the bar, not a claim about the current build:
 ## What is not checked yet
 
 - A full match played by hand, past the menu
-- Windows, Linux, AppImage
+- Linux and the AppImage
 - CHD and ISO as a player start
 - The RecompLauncher interface itself
-- Steam Deck and Proton
+- Steam Deck
 - Netplay
-- Android
 
-Android does not work with this PSXRecomp revision. There is no Android runtime and no APK build. See [android/README.md](../android/README.md). Do not extend the workflow so that it downloads a disc.
+Do not extend the workflow so that it downloads a disc. GitHub-hosted runners cannot build this game, because the disc stays on the builder.
 
 ## Bring another game to the same state
 

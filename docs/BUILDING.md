@@ -2,7 +2,7 @@
 
 The build needs your own disc. The repository does not contain the game, and the build does not put the disc into Git.
 
-The result is a native program for the system you build on. A macOS build does not produce a Windows program or an Android APK.
+The result is a native program for the system you build on. A macOS build does not produce a Linux program. Linux is built with Docker, from the script in the project root.
 
 ## Get the source
 
@@ -25,7 +25,7 @@ This working copy has no remote yet. If you already have the folder, only check 
 
 ## Tools
 
-Python 3.11 or newer, CMake 3.20 or newer, Ninja, and a C/C++ compiler.
+Python 3.11 or newer, CMake 3.20 or newer, Ninja, and a C/C++ compiler. The Linux image uses Ubuntu 24.04, because the build scripts need `tomllib`.
 
 **macOS**
 
@@ -42,16 +42,16 @@ sudo apt install build-essential cmake ninja-build python3 pkg-config
 
 More packages may be required if SDL3 is not already on the system. PSXRecomp downloads a pinned SDL3 when the system does not provide a suitable one. Details are in `psxrecomp/docs/BUILDING.md`.
 
-**Windows**
+**Linux, in Docker**
 
-The usual path is MSYS2 MinGW64:
+Docker builds the Linux x86-64 program even when this machine is a Mac. The image contains the compiler only. Your disc is mounted read-only for the build and is not copied into the image.
 
 ```sh
-pacman -S --needed mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake \
-                   mingw-w64-x86_64-ninja mingw-w64-x86_64-ccache
+./build-docker.sh
+./build-docker.sh "/path/to/your.cue"
 ```
 
-Read `psxrecomp/docs/WINDOWS_TOOLCHAIN_TRAPS.md` before the first Windows build. Several MinGW runtimes on `PATH` otherwise produce a program that does not start. The longer Windows setup for the framework is in `psxrecomp/docs/GETTING_STARTED.md`.
+The script writes the Linux archives into `dist/`. Add `--publish` to upload the archives already in `dist/` to the GitHub release.
 
 ## Prepare the disc
 
@@ -70,8 +70,6 @@ From the project root, with the path to your own cue:
 ```sh
 python3 psxrecomp/tools/title.py build --project-root . --mode release --disc "disc/J.League Jikkyou Winning Eleven 2001 (Japan).cue"
 ```
-
-On Windows, use `python` instead of `python3`, in the MinGW shell.
 
 The command:
 

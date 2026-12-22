@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
+import subprocess
 import sys
 import tarfile
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -20,10 +23,28 @@ def fail(message: str) -> None:
     raise SystemExit(message)
 
 
+def appimage_members(archive: Path) -> list[str]:
+    archive.chmod(archive.stat().st_mode | 0o111)
+    env = os.environ.copy()
+    env["APPIMAGE_EXTRACT_AND_RUN"] = "1"
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(
+            [str(archive.resolve()), "--appimage-extract"],
+            cwd=tmp,
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        root = Path(tmp) / "squashfs-root"
+        if not root.is_dir():
+            fail(f"AppImage did not extract: {archive}")
+        return [path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()]
+
+
 def members(archive: Path) -> list[str]:
-    if archive.suffix == ".zip" or archive.name.endswith(".AppImage"):
-        if archive.name.endswith(".AppImage"):
-            fail(f"check the unpacked AppImage folder, not the image itself: {archive}")
+    if archive.name.endswith(".AppImage"):
+        return appimage_members(archive)
+    if archive.suffix == ".zip":
         with zipfile.ZipFile(archive) as zf:
             return zf.namelist()
     if archive.name.endswith(".tar.xz"):

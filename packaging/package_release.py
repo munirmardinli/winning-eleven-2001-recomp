@@ -85,10 +85,6 @@ def stage_payload(build_dir: Path, payload: Path) -> None:
     docs = ROOT / "docs"
     if docs.is_dir():
         copy_tree(docs, payload / "docs")
-    android_readme = ROOT / "android" / "README.md"
-    if android_readme.is_file():
-        (payload / "android").mkdir(exist_ok=True)
-        shutil.copy2(android_readme, payload / "android" / "README.md")
     icon = ROOT / "assets" / "psxrecomp.png"
     if icon.is_file():
         (payload / "assets").mkdir(exist_ok=True)
@@ -179,9 +175,6 @@ def package_macos(payload: Path, out_dir: Path, ver: str) -> Path:
     shutil.copy2(ROOT / "CHANGELOG.md", zip_root / "CHANGELOG.md")
     if (ROOT / "docs").is_dir():
         copy_tree(ROOT / "docs", zip_root / "docs")
-    if (ROOT / "android" / "README.md").is_file():
-        (zip_root / "android").mkdir(exist_ok=True)
-        shutil.copy2(ROOT / "android" / "README.md", zip_root / "android" / "README.md")
     archive = out_dir / f"{EXE}-v{ver}-{host_tag()}.zip"
     write_zip(zip_root, archive, None)
     write_sha256(archive)

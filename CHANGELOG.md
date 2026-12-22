@@ -8,3 +8,4 @@
 - English handbook in `docs/` for playing, building from a legal dump, packaging, and continuing the port.
 - Release workflow checks the tag, builds only when the builder's own disc is present, and publishes archives with SHA-256 files.
 - `recomplauncher.json` names the GitHub repository `munirmardinli/winning-eleven-2001-recomp`.
+- Linux x86-64 is built with `./build-docker.sh`. The GitHub release is published from the archives in `dist/`.

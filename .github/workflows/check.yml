@@ -23,7 +23,3 @@ jobs:
         env:
           CHECK_SCHEMA: "1"
         run: python3 tools/check_repo.py
-      - name: Android player target
-        run: |
-          echo "PSXRecomp in this project has no Android player target."
-          echo "No APK is produced. See android/README.md."

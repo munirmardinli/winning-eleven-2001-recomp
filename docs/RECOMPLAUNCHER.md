@@ -25,7 +25,7 @@ Important fields:
 
 `repo` is `munirmardinli/winning-eleven-2001-recomp`.
 
-There is no `prepare`. The runtime reads cue, CHD, and ISO itself. There is no `android_saves` while there is no APK.
+There is no `prepare`. The runtime reads cue, CHD, and ISO itself.
 
 Check the schema in an environment where `jsonschema` is installed:
 

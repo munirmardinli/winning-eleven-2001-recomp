@@ -42,8 +42,8 @@ Or build, package, and check in one step:
 python3 tools/release.py --disc "/path/to/your.cue"
 ```
 
-A version tag publishes the archives. See [docs/RELEASING.md](docs/RELEASING.md).
+A version tag checks the repository. The GitHub release is created from the archives built on a machine that has the disc. See [docs/RELEASING.md](docs/RELEASING.md).
 
-Desktop builds are Windows, Linux, and macOS, each on that system. This PSXRecomp revision has no Android player target. See [android/README.md](android/README.md) and [docs/BUILDING.md](docs/BUILDING.md).
+Player releases are macOS and Linux. Build Linux with `./build-docker.sh`. See [docs/BUILDING.md](docs/BUILDING.md).
 
 `patches/recomplauncher-data-paths.patch` is applied on configure when it is missing. Only when `RECOMPLAUNCHER_DATA` is set, settings, saves, mods, caches, and logs are written there. A start without that variable keeps the usual folders next to the program.

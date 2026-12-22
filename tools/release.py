@@ -5,6 +5,7 @@ The disc stays on this machine. It is never copied into dist/ or uploaded.
 
   python3 tools/release.py --disc "/path/to/your.cue"
   python3 tools/release.py --disc "/path/to/your.cue" --publish
+  python3 tools/release.py --publish-only
 """
 from __future__ import annotations
 
@@ -72,7 +73,14 @@ def main() -> int:
     parser.add_argument("--disc", default=os.environ.get("WE2001_DISC", ""))
     parser.add_argument("--skip-build", action="store_true")
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--publish-only", action="store_true")
+    parser.add_argument("--build-dir", default="build/release")
     args = parser.parse_args()
+    if args.publish_only:
+        built = archives()
+        run([sys.executable, "tools/check_package.py", *[str(path) for path in built]])
+        publish()
+        return 0
     tag = os.environ.get("GITHUB_REF_NAME", "") if os.environ.get("GITHUB_REF_TYPE") == "tag" else ""
     check = [sys.executable, "tools/check_repo.py"]
     if tag:
@@ -85,7 +93,7 @@ def main() -> int:
             sys.executable, "psxrecomp/tools/title.py", "build",
             "--project-root", ".", "--mode", "release", "--disc", args.disc,
         ])
-    run([sys.executable, "packaging/package_release.py", "--build-dir", "build/release"])
+    run([sys.executable, "packaging/package_release.py", "--build-dir", args.build_dir])
     built = archives()
     run([sys.executable, "tools/check_package.py", *[str(path) for path in built]])
     if args.publish:
