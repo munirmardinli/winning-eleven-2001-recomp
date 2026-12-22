@@ -13,7 +13,6 @@ import hashlib
 import os
 import platform
 import shutil
-import stat
 import subprocess
 import tarfile
 from pathlib import Path
@@ -126,7 +125,9 @@ def package_linux(payload: Path, out_dir: Path, ver: str) -> list[Path]:
             shutil.copy2(item, dest)
     shutil.copy2(ROOT / "recomplauncher.json", appdir / "recomplauncher.json")
     shutil.copy2(ROOT / "packaging" / "linux" / "AppRun", appdir / "AppRun")
-    os.chmod(appdir / "AppRun", os.stat(appdir / "AppRun").st_mode | stat.S_IEXEC)
+    # AppImages are started by other users, so AppRun and the game stay world-executable.
+    os.chmod(appdir / "AppRun", 0o755)
+    os.chmod(appdir / "usr" / "bin" / EXE, 0o755)
     shutil.copy2(ROOT / "packaging" / "linux" / "WinningEleven2001Recomp.desktop",
                  appdir / "WinningEleven2001Recomp.desktop")
     icon = ROOT / "assets" / "psxrecomp.png"
