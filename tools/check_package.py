@@ -89,7 +89,10 @@ def check_names(names: list[str]) -> None:
         suffix = Path(name).suffix.lower()
         if base == "openbios.bin" or "/toolchain/" in name.replace("\\", "/"):
             continue
-        if suffix in FORBIDDEN_SUFFIXES or suffix == ".bin" or base.upper().startswith("SCPH"):
+        if suffix in FORBIDDEN_SUFFIXES or suffix == ".bin":
+            fail(f"archive contains a dump or retail BIOS: {name}")
+        # BIOS profile TOML files belong to the translator sources. A retail dump does not.
+        if base.upper().startswith("SCPH") and suffix != ".toml":
             fail(f"archive contains a dump or retail BIOS: {name}")
         if base in FORBIDDEN_NAMES:
             fail(f"archive contains player state or the boot executable: {name}")
