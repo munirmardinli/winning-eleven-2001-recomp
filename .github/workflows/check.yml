@@ -1,0 +1,29 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema checker
+        run: python3 -m pip install jsonschema
+      - name: Repository checks
+        env:
+          CHECK_SCHEMA: "1"
+        run: python3 tools/check_repo.py
+      - name: Android player target
+        run: |
+          echo "PSXRecomp in this project has no Android player target."
+          echo "No APK is produced. See android/README.md."

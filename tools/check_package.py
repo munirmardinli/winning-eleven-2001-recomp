@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Verify a packaged release archive and its SHA-256 sidecar.
+
+  python3 tools/check_package.py dist/WinningEleven2001Recomp-v0.1.0-macos-arm64.zip
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import sys
+import tarfile
+import zipfile
+from pathlib import Path
+
+FORBIDDEN_SUFFIXES = {".cue", ".iso", ".chd", ".img", ".mcd", ".mcr"}
+FORBIDDEN_NAMES = {"settings.toml", "state.toml", "disc.cfg", "bios.cfg", "SLPM_868.35"}
+
+
+def fail(message: str) -> None:
+    raise SystemExit(message)
+
+
+def members(archive: Path) -> list[str]:
+    if archive.suffix == ".zip" or archive.name.endswith(".AppImage"):
+        if archive.name.endswith(".AppImage"):
+            fail(f"check the unpacked AppImage folder, not the image itself: {archive}")
+        with zipfile.ZipFile(archive) as zf:
+            return zf.namelist()
+    if archive.name.endswith(".tar.xz"):
+        with tarfile.open(archive, "r:xz") as tf:
+            return tf.getnames()
+    fail(f"unsupported archive: {archive}")
+    return []
+
+
+def check_names(names: list[str]) -> None:
+    lowered = [name.replace("\\", "/") for name in names]
+    if not any(name.endswith("recomplauncher.json") for name in lowered):
+        fail("archive is missing recomplauncher.json")
+    if not any(name.endswith("WinningEleven2001Recomp") or name.endswith("WinningEleven2001Recomp.exe")
+               or name.endswith("WinningEleven2001Recomp.app/Contents/MacOS/WinningEleven2001Recomp")
+               for name in lowered):
+        fail("archive is missing the game program")
+    for name in lowered:
+        base = Path(name).name
+        suffix = Path(name).suffix.lower()
+        if base == "openbios.bin":
+            continue
+        if suffix in FORBIDDEN_SUFFIXES or suffix == ".bin" or base.upper().startswith("SCPH"):
+            fail(f"archive contains a dump or retail BIOS: {name}")
+        if base in FORBIDDEN_NAMES:
+            fail(f"archive contains player state or the boot executable: {name}")
+
+
+def check_sidecar(archive: Path) -> None:
+    sidecar = archive.with_name(archive.name + ".sha256")
+    if not sidecar.is_file():
+        fail(f"missing checksum: {sidecar}")
+    expected = sidecar.read_text(encoding="utf-8").split()[0]
+    actual = hashlib.sha256(archive.read_bytes()).hexdigest()
+    if expected != actual:
+        fail(f"checksum mismatch for {archive.name}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("archives", nargs="+", type=Path)
+    args = parser.parse_args()
+    for archive in args.archives:
+        if not archive.is_file():
+            fail(f"missing archive: {archive}")
+        check_sidecar(archive)
+        check_names(members(archive))
+        print(f"package checks passed: {archive.name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

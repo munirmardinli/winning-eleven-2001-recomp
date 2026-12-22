@@ -1,0 +1,141 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the built archives to a GitHub release
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  repository:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema checker
+        run: python3 -m pip install jsonschema
+      - name: Repository checks
+        env:
+          CHECK_SCHEMA: "1"
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            python3 tools/check_repo.py --tag "${GITHUB_REF_NAME}"
+          else
+            python3 tools/check_repo.py
+          fi
+
+  desktop:
+    needs: repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            python: python3
+          - os: ubuntu-22.04
+            python: python3
+          - os: windows-2022
+            python: python
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install build tools
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            sudo apt-get update
+            sudo apt-get install -y cmake ninja-build python3 build-essential pkg-config
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            brew install cmake ninja python
+          fi
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-python
+      - name: Require the builder's own disc
+        shell: bash
+        env:
+          WE2001_DISC: ${{ vars.WE2001_DISC }}
+        run: |
+          if [ -z "${WE2001_DISC}" ] || [ ! -f "${WE2001_DISC}" ]; then
+            echo "Set the repository variable WE2001_DISC to the cue file on this builder."
+            echo "The disc stays on the builder. This workflow does not download or upload it."
+            exit 1
+          fi
+      - name: Build and package
+        shell: bash
+        env:
+          WE2001_DISC: ${{ vars.WE2001_DISC }}
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            export PATH="/mingw64/bin:${PATH}"
+            python tools/release.py --disc "${WE2001_DISC}"
+          else
+            python3 tools/release.py --disc "${WE2001_DISC}"
+          fi
+      - name: Upload release archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            dist/WinningEleven2001Recomp-v*
+          if-no-files-found: error
+
+  publish:
+    needs: desktop
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          tag="v${version}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          fi
+          shopt -s nullglob
+          assets=(dist-release/WinningEleven2001Recomp-v*)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "no release archives were uploaded"
+            exit 1
+          fi
+          prerelease=()
+          case "${version}" in
+            *-*) prerelease=(--prerelease) ;;
+          esac
+          if gh release view "${tag}" >/dev/null 2>&1; then
+            gh release upload "${tag}" "${assets[@]}" --clobber
+          else
+            gh release create "${tag}" --title "${tag}" --notes-file CHANGELOG.md "${prerelease[@]}" "${assets[@]}"
+          fi

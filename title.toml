@@ -1,0 +1,16 @@
+[title]
+name = "J.League Jikkyou Winning Eleven 2001"
+id = "SLPM-86835"
+players = 2
+window_title = "J.League Jikkyou Winning Eleven 2001 Recompiled"
+executable = "WinningEleven2001Recomp"
+# Original artwork. The PNG beside this ICO is what the window and the
+# AppImage load: assets/psxrecomp.png. Rebuild both with tools/make_icon.py.
+icon = "assets/psxrecomp.ico"
+cover = "assets/psxrecomp.png"
+
+[build]
+# Player packages ship OpenBIOS. A retail SCPH-1001 image is optional at
+# development time and is never packaged.
+bios_stems = ["OpenBIOS"]
+hook_globs = ["src/hooks/*.c", "src/hooks/*.cpp"]

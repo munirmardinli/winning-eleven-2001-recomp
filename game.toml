@@ -1,0 +1,54 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "J.League Jikkyou Winning Eleven 2001"
+id = "SLPM-86835"
+players = 2
+exe = "disc/SLPM_868.35"
+disc = "disc/J.League Jikkyou Winning Eleven 2001 (Japan).cue"
+load_address = "0x80010000"
+entry_pc = "0x80010008"
+text_size = "0x0004E800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "J.League Jikkyou Winning Eleven 2001 (Japan) (Track 1).bin"
+cue_name = "J.League Jikkyou Winning Eleven 2001 (Japan).cue"
+boot_exe = "SLPM_868.35"
+known_sizes = [244727952]
+known_md5 = [
+  "0136abe015ace531b1a1ae97e2f4ee88",
+]
+known_sha1 = [
+  "e3f5d61518754e7fd4b1f5a7158a377b819ee437",
+]
+known_crc32 = [
+  "930919a9",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "build/generated/game"
+strict = true
+
+[runtime]
+window_title = "J.League Jikkyou Winning Eleven 2001 Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 8
+required_disc_fp = "5fa070cf659e6ab41aa9c32417f811f13835e3f75a11b0713da29cf4f96a0818"
