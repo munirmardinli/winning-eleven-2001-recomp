@@ -49,14 +49,14 @@ python3 tools/release.py --publish-only
 
 `--publish-only` does not rebuild. It checks the archives already in `dist/` and creates or updates the GitHub release `v<version>`.
 
-## Tag push
+## Automatic publish
 
-`.github/workflows/release.yml` runs on pushes to `main`, on a `v*` tag, and on manual dispatch.
+`.github/workflows/release.yml` runs once on a push to `main`, and on manual dispatch. A tag push does not start a second run.
 
-1. It checks the repository: the tag must match `VERSION`, `CHANGELOG.md` must have that version, no dump may be tracked, and `recomplauncher.json` must pass the schema.
+1. It checks the repository: `CHANGELOG.md` must have the `VERSION`, no dump may be tracked, and `recomplauncher.json` must pass the schema.
 2. It builds the Linux builder image and deploys it to `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.
 3. It builds the macOS zip on `macos-15` and the Linux AppImage inside that builder image when the runner has the disc in `disc/`.
-4. On a tag, it publishes those two files and their `.sha256` files to the GitHub release.
+4. Publish starts in that same run. When both packages were built, it creates or updates the GitHub release `v<version>` and attaches the zip, the AppImage, and their `.sha256` files.
 
 The game build needs the builder's own disc. The disc is not in Git, and the workflow does not download it. A GitHub-hosted runner has no disc, so those two jobs finish without a package. Do not put the disc in the repository, in a secret file, or in the release.
 

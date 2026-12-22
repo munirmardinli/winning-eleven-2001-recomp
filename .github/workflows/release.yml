@@ -5,15 +5,13 @@ on:
   push:
     branches:
       - main
-    tags:
-      - "v*"
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  group: release
+  cancel-in-progress: true
 
 env:
   BUILDER_IMAGE: ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder
@@ -31,12 +29,7 @@ jobs:
       - name: Repository checks
         env:
           CHECK_SCHEMA: "1"
-        run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            python3 tools/check_repo.py --tag "${GITHUB_REF_NAME}"
-          else
-            python3 tools/check_repo.py
-          fi
+        run: python3 tools/check_repo.py
 
   docker:
     needs: repository
@@ -59,7 +52,6 @@ jobs:
           tags: |
             type=raw,value=linux-builder
             type=sha,prefix=linux-builder-
-            type=ref,event=tag,prefix=linux-builder-
       - name: Build and deploy the Linux builder image
         uses: docker/build-push-action@v6
         with:
@@ -97,7 +89,7 @@ jobs:
         run: python3 tools/release.py --disc "${WE2001_DISC}" --build-dir build/release
       - name: Upload the macOS zip
         if: steps.disc.outputs.found == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-macos
           path: |
@@ -153,7 +145,7 @@ jobs:
             '
       - name: Upload the Linux AppImage
         if: steps.disc.outputs.found == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-linux
           path: |
@@ -163,13 +155,13 @@ jobs:
 
   publish:
     needs: [macos, linux]
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
         with:
           path: dist-release
           merge-multiple: true
@@ -180,11 +172,13 @@ jobs:
           set -eu
           version="$(tr -d '[:space:]' < VERSION)"
           tag="v${version}"
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            tag="${GITHUB_REF_NAME}"
-          fi
           macos="dist-release/WinningEleven2001Recomp-v${version}-macos-arm64.zip"
           linux="dist-release/WinningEleven2001Recomp-v${version}-linux-x86_64.AppImage"
+          if [ ! -f "${macos}" ] || [ ! -f "${linux}" ]; then
+            echo "No macOS zip and Linux AppImage in this run."
+            echo "Publish stays automatic on main. The packages are attached when this run built them."
+            exit 0
+          fi
           for name in "${macos}" "${macos}.sha256" "${linux}" "${linux}.sha256"; do
             if [ ! -f "${name}" ]; then
               echo "missing ${name}"
@@ -196,8 +190,13 @@ jobs:
             *-*) prerelease=(--prerelease) ;;
           esac
           if gh release view "${tag}" >/dev/null 2>&1; then
+            if [ "${#prerelease[@]}" -gt 0 ]; then
+              gh release edit "${tag}" --title "${tag}" --notes-file CHANGELOG.md --prerelease=true
+            else
+              gh release edit "${tag}" --title "${tag}" --notes-file CHANGELOG.md --prerelease=false
+            fi
             gh release upload "${tag}" "${macos}" "${macos}.sha256" "${linux}" "${linux}.sha256" --clobber
           else
-            gh release create "${tag}" --title "${tag}" --notes-file CHANGELOG.md "${prerelease[@]}" \
+            gh release create "${tag}" --target "${GITHUB_SHA}" --title "${tag}" --notes-file CHANGELOG.md "${prerelease[@]}" \
               "${macos}" "${macos}.sha256" "${linux}" "${linux}.sha256"
           fi
