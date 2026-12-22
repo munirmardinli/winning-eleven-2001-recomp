@@ -39,9 +39,9 @@ To publish, the repository needs a remote and `gh` signed in:
 1. It checks the repository: `CHANGELOG.md` must have the `VERSION`, no dump may be tracked, and `recomplauncher.json` must pass the schema.
 2. It builds the Linux builder image and deploys it to `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.
 3. It builds the Linux AppImage inside that builder image when the runner has the disc in `disc/`.
-4. Publish starts in that same run. It creates or updates the GitHub release `v<version>` from `VERSION` and the matching `CHANGELOG.md` section. The AppImage from this run is added to that release. Earlier releases stay published.
+4. Publish starts only after that AppImage exists. It creates or updates the GitHub release `v<version>` from `VERSION` and the matching `CHANGELOG.md` section, and attaches the AppImage. Earlier releases stay published.
 
-The game build needs the builder's own disc. The disc is not in Git, and the workflow does not download it. A GitHub-hosted runner has no disc, so the Linux job finishes without a package. Do not put the disc in the repository, in a secret file, or in the release.
+The game build needs the builder's own disc. The disc is not in Git, and the workflow does not download it. A GitHub-hosted runner has no disc, so the Linux job stops before the AppImage build. A push that built no AppImage does not rewrite the GitHub release. Do not put the disc in the repository, in a secret file, or in the release.
 
 ## What the release must contain
 
