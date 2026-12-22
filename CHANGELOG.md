@@ -9,4 +9,4 @@
 - The release workflow runs once on `main`. Publish creates or updates `v<version>` from `VERSION` and adds each package that is ready. Earlier releases stay published.
 - `recomplauncher.json` names the GitHub repository `munirmardinli/winning-eleven-2001-recomp`.
 - The GitHub release is `WinningEleven2001Recomp-v0.1.0-linux-x86_64.AppImage` with a SHA-256 file. The builder image is `ghcr.io/munirmardinli/winning-eleven-2001-recomp:linux-builder`.
-- GitHub builds that Linux download without a disc. The package carries the translator and the compiler. The first start builds the game on the player's computer from their own cue.
+- GitHub builds that Linux download without a disc. The package carries the translator and the compiler. The first start builds the game on the player's computer from their own cue. The translator is built with GCC on Ubuntu 22.04.

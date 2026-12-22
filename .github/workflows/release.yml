@@ -75,6 +75,14 @@ jobs:
             libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev \
             libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev \
             libegl1-mesa-dev libdbus-1-dev libudev-dev libwayland-dev
+          # The translator build picks clang when it is on PATH. Ubuntu 22.04's
+          # clang 14 rejects a structured binding this source captures.
+          sudo apt-get remove -y -qq 'clang*' || true
+          command -v g++
+          if command -v clang++ >/dev/null; then
+            echo "clang++ is still on PATH"
+            exit 1
+          fi
       - name: Get the translator and the AppImage tool
         run: |
           python3 psxrecomp/psxrecomp_cli.py ensure-emitters --project-root .
